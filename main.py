@@ -1,12 +1,11 @@
 # Импортируем класс для обработки и анализа данных
 from src.processing import DataProcessor
 
-
 # Запускаем основные этапы проекта
 def main():
     # Создаём экземпляр класса
     processor = DataProcessor()
-
+    
     # Загружаем основные данные и курсы валют
     processor.load_data('data/purchases.csv')
     processor.load_currency_data('data/final_tickets_tenge_df.csv')
@@ -18,7 +17,18 @@ def main():
     user_profile = processor.create_user_profile()
 
     # Рассчитываем Retention по сегментам
-    processor.retention_by_segments()
+    retention_results = processor.retention_by_segments()
+
+    # Получаем доли повторных покупателей для спорта и концертов
+    sports_share = retention_results['first_event_type'].loc[
+        retention_results['first_event_type']['first_event_type'] == 'спорт',
+        'return_share'
+    ].iloc[0]
+
+    concerts_share = retention_results['first_event_type'].loc[
+        retention_results['first_event_type']['first_event_type'] == 'концерты',
+        'return_share'
+    ].iloc[0]
 
     # Проверяем продуктовые гипотезы
     processor.hypothesis_testing()
@@ -42,9 +52,9 @@ def main():
     )
 
     print(
-        '2. Пользователи, начавшие со спортивных мероприятий, '
-        'возвращаются реже пользователей, начавших с концертов: '
-        '55.79% против 61.82%.'
+        f'2. Пользователи, начавшие со спортивных мероприятий, '
+        f'возвращаются реже пользователей, начавших с концертов: '
+        f'{sports_share:.2f}% против {concerts_share:.2f}%.'
     )
 
     print(
@@ -53,7 +63,6 @@ def main():
         'но не доказывают причинное влияние.'
     )
 
-
 # Запускаем программу
-if __name__ == '__main__':
+if name == 'main':
     main()
